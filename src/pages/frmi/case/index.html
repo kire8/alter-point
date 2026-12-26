@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>
+        :root {
+            --scale: 1
+        }
+    </style>
+    <link rel="stylesheet" href="browserPage.css" />
+    <link rel="stylesheet" href="inspector.css" />
+    <script src="browserPage.js"></script>
+
+    <style>
+        :root {
+            --primary: #0a192f;
+            --secondary: #172a45;
+            --accent: #d4af37;
+            --alert: #b22222;
+            --text-light: #f8f9fa;
+            --text-dark: #333333;
+            --bg-card: #ffffff;
+            --border-color: #e1e4e8;
+        }
+
+        .content {
+            width: 100%;
+            min-height: 100%;
+            background: #f4f6f9;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        /* Header & Navigation Bar */
+        .gov-header {
+            background: var(--primary);
+            color: var(--text-light);
+            width: 100%;
+            padding: 15px 30px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .badge-placeholder {
+            width: 50px;
+            height: 50px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 11px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .emergency-banner {
+            background: var(--alert);
+            color: white;
+            padding: 8px 16px;
+            font-weight: 700;
+            border-radius: 4px;
+            font-size: 14px;
+            text-transform: uppercase;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* View Page Layout Structure */
+        .view-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .back-nav {
+            margin-bottom: 25px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            color: var(--accent);
+        }
+
+        .case-layout {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .case-media-sidebar {
+            flex: 0 0 350px;
+            background: var(--bg-card);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            overflow: visible;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .view-image-container {
+            width: 100%;
+            height: 380px;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-weight: 600;
+            border-bottom: 4px solid var(--accent);
+            position: relative;
+        }
+
+        .view-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .view-status-tag {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--alert);
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .action-btn {
+            background: var(--secondary);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+        }
+        
+        .case-info-main {
+            flex: 1;
+            background: var(--bg-card);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            padding: 35px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            box-sizing: border-box;
+        }
+
+        .case-view-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0 0 20px 0;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .info-block {
+            margin-bottom: 30px;
+        }
+
+        .info-block-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0 0 15px 0;
+            border-left: 4px solid var(--accent);
+            padding-left: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .grid-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail-item {
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border-color);
+            font-size: 15px;
+        }
+
+        .detail-item strong {
+            color: var(--primary);
+            display: inline-block;
+            width: 140px;
+        }
+
+        .description-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #444;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 4px;
+            border-left: 3px solid var(--secondary);
+            margin: 0;
+        }
+    </style>
+
+    <script type="module">
+        const params = Object.fromEntries(browser.getRoute().extra.queryString.split("&").map(e => e.split("=")))
+        if (params.c) {
+            const hasImage = ["1020", "1202", "2171", "3167", "3730", "4482", "5656", "6834", "8580"]
+            const allCords = { "1202": ["1.8", "20.7", "67.0", "96.8"], "1020": ["1.1", "1.0", "92.3", "98.2"], "2171": ["3.2", "14.8", "83.2", "96.1"], "3167": ["7.8", "25.8", "58.7", "91.5"], "3730": ["6.0", "18.1", "65.1", "92.9"], "4482": ["5.7", "15.8", "71.8", "93.6"], "5656": ["2.2", "18.5", "66.4", "96.8"], "6834": ["5.7", "7.4", "85.6", "93.3"], "8580": ["7.1", "19.1", "64.8", "91.9"] }
+
+            const obj = browser.DB.find(e => e.caseId === params.c)
+            if (obj) {
+                browser.updateTitle(`CASE #${obj.caseId}: ${obj.subjectName} - FRMI`)
+                const { dateOpened } = browser.dynamicDB.find(e => e.caseId === params.c)
+                document.getElementById("title").textContent = ` CASE #${obj.caseId}: ${obj.subjectName}`
+                document.getElementById("caseId").textContent = ` #${obj.caseId}`
+                document.getElementById("dataOpened").textContent = dateOpened
+                document.getElementById("jurisdiction").textContent = ` ${obj.jurisdiction}`
+                document.getElementById("assignedAgent").textContent = ` ${obj.assignedAgent}`
+                document.getElementById("description").textContent = ` ${obj.description}`
+
+                if (hasImage.includes(params.c)) {
+                    const node = document.createElement("img")
+                    node.src = `assets/browser/frmi/${obj.caseId}.png`
+                    document.getElementById("noPhotoText").replaceWith(node)
+                }
+
+                if (Object.hasOwn(allCords, params.c)) {
+                    const analyticRefs = browser._fetch("GET", "externalAnalyticRefs")["frmi.gov"]
+                    const cords = allCords[obj.caseId]
+
+                    document.querySelector(".view-image-container").insertAdjacentHTML(
+                        "beforeend",
+                        `<div class="analytic-container"
+         style="top: ${cords[0]}%; left: ${cords[1]}%; width: ${cords[2]}%; height: ${cords[3]}%;">
+        <div class="badge">
+            <span class="name">${analyticRefs[obj.caseId]}</span>
+        </div>
+    </div>
+    `
+                    );
+                }
+            }
+            else {
+                browser.updateTitle(`CASE #${params.c} - FRMI`)
+
+                document.querySelector(".view-container").innerHTML = `
+                <div style="text-align: center; padding: 50px;">
+                    <h1>Case Not Found</h1>
+                    <p>No case matches ID #${params.c}. Check the number and try again.</p>
+                    <button class="action-btn" onclick="browser.goTo('frmi.gov')">Return to Database</button>
+                </div>
+            `
+            }
+
+        }
+        else {
+            browser.goTo("frmi.gov")
+        }
+
+        function sacredViewModeSet(type) {
+            document.querySelector(".main").classList[type ? "add" : "remove"]("analytic-mode")
+        }
+
+        sacredViewModeSet(browser._fetch("GET", "sacredViewCount") > 0)
+
+        window.addEventListener('message', (event) => {
+            const data = event.data
+            if (data.type === "sacredViewMode") sacredViewModeSet(data.mode)
+        });
+    </script>
+</head>
+
+<body>
+    <div class="main">
+        <div class="content">
+            <!-- Header Section -->
+            <header class="gov-header">
+                <div class="brand-section">
+                    <div class="badge-placeholder">FRMI<br>OFFICIAL</div>
+                    <div class="logo">Federal Registry for <span>Missing Individuals</span></div>
+                </div>
+                <div class="emergency-banner">FRMI Tip Line: 1-800-555-0148</div>
+            </header>
+            <!-- Main View Container -->
+            <main class="view-container">
+
+                <!-- Back Navigation Link -->
+                <nav class="back-nav">
+                    <div class="back-btn" onClick="browser.goTo('frmi.gov')">← BACK TO DATABASE OVERVIEW</div>
+                </nav>
+
+                <!-- Responsive Grid Layout -->
+                <div class="case-layout">
+
+                    <aside class="case-media-sidebar">
+                        <div class="view-image-container">
+                            <span class="view-status-tag">Missing</span>
+                            <span id="noPhotoText">PHOTO NOT AVAILABLE</span>
+                        </div>
+                    </aside>
+
+                    <section class="case-info-main">
+                        <h1 id="title" class="case-view-title"></h1>
+
+                        <div class="info-block">
+                            <h2 class="info-block-title">Case Metadata</h2>
+                            <div class="grid-details">
+                                <div class="detail-item"><strong>Case ID:</strong><span id="caseId"></span></div>
+                                <div class="detail-item"><strong>Date Opened:</strong><span id="dataOpened"></span>
+                                </div>
+                                <div class="detail-item"><strong>Jurisdiction:</strong><span id="jurisdiction"></span>
+                                </div>
+                                <div class="detail-item"><strong>Assigned Agent:</strong><span
+                                        id="assignedAgent"></span></div>
+                            </div>
+
+                        </div>
+
+                        <div class="info-block">
+                            <h2 class="info-block-title">Case Summary</h2>
+                            <p id="description" class="description-text"></p>
+                        </div>
+
+                    </section>
+                </div>
+
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>

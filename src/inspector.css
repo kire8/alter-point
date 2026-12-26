@@ -1,0 +1,28 @@
+#gameScreen.analytic-mode .analytic-container,
+.main.analytic-mode .analytic-container {
+    display: block;
+}
+
+.main.analytic-mode .badge {
+    font-size: 17px;
+}
+
+.analytic-container {
+    position: absolute;
+    border: 1.5px solid #0066ff;
+    pointer-events: none;
+    display: none;
+}
+
+.analytic-container .badge {
+    position: absolute;
+    top: -1.7cqw;
+    left: -0.07cqw;
+    display: flex;
+    align-items: flex-end;
+    background-color: #0066ff;
+    color: #ffffff;
+    font-size: 0.9cqw;
+    font-weight: 600;
+    padding: 0.3cqw 0.5cqw;
+}

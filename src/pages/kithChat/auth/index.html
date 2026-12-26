@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>
+        :root {
+            --scale: 1
+        }
+    </style>
+    <link rel="stylesheet" href="browserPage.css" />
+    <link rel="stylesheet" href="inspector.css" />
+    <script src="browserPage.js"></script>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --error-color: #ef4444;
+            --success-color: #10b981;
+        }
+
+        .content {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 420px;
+            box-sizing: border-box;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .tagline {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .status-banner {
+            display: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .status-banner.error {
+            background: #fef2f2;
+            color: var(--error-color);
+            border: 1px solid #fee2e2;
+        }
+
+        .status-banner.success {
+            background: #ecfdf5;
+            color: var(--success-color);
+            border: 1px solid #d1fae5;
+        }
+
+        .form-panel {
+            display: none;
+        }
+
+        .form-panel.active {
+            display: block;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            font-size: 15px;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+            background: #f9fafb;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .input-group input.invalid {
+            border-color: var(--error-color);
+            background: #fff5f5;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .action-btn:disabled {
+            background: #a5b4fc;
+            cursor: not-allowed;
+        }
+
+        .footer-links {
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .footer-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+    <script type="module">
+        if (browser._fetch("GET", "kithChatAccount")) browser.goTo("kithchat.com")
+        else {
+            document.querySelector(".content").style.display = ""
+        }
+        browser.updateTitle("KithChat")
+
+        const loginPanel = document.getElementById("loginPanel");
+        const registerPanel = document.getElementById("registerPanel");
+        const statusBanner = document.getElementById("statusBanner");
+        const viewTitle = document.getElementById("viewTitle");
+
+        const loginBtn = document.getElementById("loginBtn");
+        const registerBtn = document.getElementById("registerBtn");
+
+        const loginEmail = document.getElementById("loginEmail");
+        const loginPassword = document.getElementById("loginPassword");
+
+        const regName = document.getElementById("regName");
+        const regEmail = document.getElementById("regEmail");
+        const regPassword = document.getElementById("regPassword");
+        const regConfirm = document.getElementById("regConfirm");
+
+        const allInputs = [loginEmail, loginPassword, regName, regEmail, regPassword, regConfirm];
+
+        const requirements = [
+            { msg: "Password must have at least one number", check: (p) => /\d/.test(p) },
+            { msg: "Password must have at least one uppercase letter", check: (p) => /[A-Z]/.test(p) },
+            { msg: "Password must have at least one special character", check: (p) => /[^A-Za-z0-9]/.test(p) },
+            { msg: "Password must have at least one lowercase letter", check: (p) => /[a-z]/.test(p) },
+            { msg: "Password must be at least 8 characters long", check: (p) => p.length >= 8 },
+        ];
+
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        allInputs.forEach(input => {
+            input.addEventListener("input", () => {
+                input.classList.remove("invalid");
+                hideStatus();
+            });
+        });
+
+        window.showRegister = function () {
+            resetAllFields();
+            hideStatus();
+            loginPanel.classList.remove("active");
+            registerPanel.classList.add("active");
+            viewTitle.textContent = "Create Account";
+        }
+
+        window.showLogin = function () {
+            resetAllFields();
+            hideStatus();
+            registerPanel.classList.remove("active");
+            loginPanel.classList.add("active");
+            viewTitle.textContent = "KithChat";
+        }
+
+        loginBtn.addEventListener("click", async () => {
+            hideStatus();
+
+            const email = loginEmail.value.trim();
+            const password = loginPassword.value;
+
+            if (!email) return showMessage("Please enter your email address", "error", loginEmail);
+            if (!validateEmail(email)) return showMessage("Please enter a valid email address (e.g., name@example.com)", "error", loginEmail);
+            if (!password) return showMessage("Please enter your password", "error", loginPassword);
+
+            try {
+                setLoading(loginBtn, true, "Signing In...");
+                await new Promise(r => setTimeout(r, 1000));
+
+                const createdAccount = browser._fetch("GET", "kithChatAccount")
+                if (createdAccount && email === createdAccount.email && password === createdAccount.password) {
+                    browser.goTo("kithchat.com");
+                } else {
+                    showMessage("Invalid email or password.", "error");
+                }
+            } catch (err) {
+                showMessage("Connection error. Try again.", "error");
+            } finally {
+                setLoading(loginBtn, false, "Sign In");
+            }
+        });
+
+        registerBtn.addEventListener("click", async () => {
+            hideStatus();
+
+            const name = regName.value.trim();
+            const email = regEmail.value.trim();
+            const password = regPassword.value;
+            const confirm = regConfirm.value;
+
+            if (!name) return showMessage("Please enter your name", "error", regName);
+            if (!email) return showMessage("Please enter an email address", "error", regEmail);
+            if (!validateEmail(email)) return showMessage("Please enter a valid email address (e.g., name@example.com)", "error", regEmail);
+            if (!password) return showMessage("Please enter a password", "error", regPassword);
+            if (password !== confirm) return showMessage("Passwords do not match", "error", regConfirm);
+
+            for (let req of requirements) {
+                if (!req.check(password)) {
+                    showMessage(req.msg, "error", regPassword);
+                    return;
+                }
+            }
+
+            try {
+                setLoading(registerBtn, true, "Creating Account...");
+                await new Promise(r => setTimeout(r, 1500));
+
+                browser._fetch("POST", "kithChatAccount", { email, password })
+                showMessage("Account created successfully! Redirecting...", "success");
+
+                showLogin();
+                loginEmail.value = email;
+
+            } catch (err) {
+                showMessage("Registration failed. Please try again.", "error");
+            } finally {
+                setLoading(registerBtn, false, "Create Account");
+            }
+        });
+
+        function showMessage(msg, type, focusField = null) {
+            statusBanner.textContent = msg;
+            statusBanner.className = `status-banner ${type}`;
+            statusBanner.style.display = "block";
+            if (focusField) {
+                focusField.classList.add("invalid");
+                focusField.focus();
+            }
+        }
+
+        function hideStatus() {
+            statusBanner.style.display = "none";
+        }
+
+        function setLoading(button, isLoading, text) {
+            button.disabled = isLoading;
+            button.textContent = text;
+        }
+
+        function resetAllFields() {
+            allInputs.forEach(i => {
+                i.value = "";
+                i.classList.remove("invalid");
+            });
+        }
+    </script>
+</head>
+
+<body>
+    <div class="main">
+        <div class="content" style="display: none;">
+            <div class="login-card">
+                <div id="viewTitle" class="logo">KithChat</div>
+                <div class="tagline">Simple, direct messaging. No feeds.</div>
+
+                <div id="statusBanner" class="status-banner"></div>
+
+                <div id="loginPanel" class="form-panel active">
+                    <div class="input-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input id="loginEmail" type="email" placeholder="Email Address">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="loginPassword">Password</label>
+                        <input id="loginPassword" type="password" placeholder="Password">
+                    </div>
+
+                    <button id="loginBtn" class="action-btn">Sign In</button>
+
+                    <div class="footer-links">
+                        Don't have an account? <a onclick="showRegister()">Create one</a>
+                    </div>
+                </div>
+
+                <div id="registerPanel" class="form-panel">
+                    <div class="input-group">
+                        <label for="regName">Full Name</label>
+                        <input id="regName" type="text" placeholder="Full Name">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="regEmail">Email Address</label>
+                        <input id="regEmail" type="email" placeholder="Email Address">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="regPassword">Password</label>
+                        <input id="regPassword" type="password" placeholder="Password">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="regConfirm">Confirm Password</label>
+                        <input id="regConfirm" type="password" placeholder="Confirm Password">
+                    </div>
+
+                    <button id="registerBtn" class="action-btn">Create Account</button>
+
+                    <div class="footer-links">
+                        Already have an account? <a onclick="showLogin()">Sign In</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

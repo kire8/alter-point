@@ -1,0 +1,38 @@
+{
+  "name": "alter-point",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron . --dev",
+    "build-electron": "node build.js && electron-builder && node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build-web": "node build.js --web"
+  },
+  "license": "UNLICENSED",
+  "description": "A story game played inside a fake desktop operating system",
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "electron": "^44.13.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.1",
+    "fs-extra": "^11.3.5",
+    "html-minifier-terser": "^7.2.0",
+    "terser": "^5.48.0"
+  },
+  "build": {
+    "appId": "com.alterpoint.game",
+    "productName": "Alter Point",
+    "icon": "icon.ico",
+    "win": {
+      "icon": "icon.ico"
+    },
+    "files": [
+      "dist/**/*",
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist_electron"
+    }
+  }
+}

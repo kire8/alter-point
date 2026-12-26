@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Alter Point</title>
+
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="inspector.css" />
+    <script type="module" src="script.js"></script>
+
+</head>
+
+<body>
+
+    <div class="game-viewport">
+
+        <!-- START SCREEN -->
+        <div class="screen-container" id="startScreen" style="display: none;">
+
+            <!-- NOTICE SCREEN -->
+            <div class="notice-container" id="noticeScreen">
+
+                <div class="title-container">
+                    <h1 class="game-title">Alter Point</h1>
+                </div>
+
+                <p class="notice-text">
+                    This game deals with disappearance, loss and psychological distress. Player discretion is advised.
+                    <br/><br/>
+                    A work of fiction. All people, cases and organizations are invented.
+                </p>
+
+                <p class="continue-text">
+                    PRESS ANY KEY TO CONTINUE
+                </p>
+
+            </div>
+
+            <!-- MAIN MENU -->
+            <div class="menu-wrapper" id="mainMenu" style="display: none;">
+
+                <div class="title-container">
+                    <h1 class="game-title">Alter Point</h1>
+                    <p class="title-subtext" style="white-space: pre-wrap;">Mortals build empires with borrowed hands,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;blind to the whim that unravels the builder.</p>                </div>
+
+                <div class="menu-container">
+
+                    <button class="menu-btn" id="newGameBtn">
+                        New Game
+                    </button>
+
+                    <button class="menu-btn" id="continueBtn" disabled>
+                        Continue
+                    </button>
+
+                    <button class="menu-btn" id="showcaseBtn">
+                        Showcase (spoilers)
+                    </button>
+
+                    <button class="menu-btn" id="creditsBtn">
+                        Credits
+                    </button>
+
+                    <button class="menu-btn" id="quitBtn">
+                        Quit
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- CREDITS POPUP MODAL -->
+            <div class="start-credits-modal" id="startCreditsModal" style="display: none;">
+                <div class="start-credits-card">
+                    <h2 class="credits-heading">Credits</h2>
+                    <div class="credits-divider"></div>
+
+                    <div class="credits-body">
+
+                        <div class="credits-group">
+                            <p class="credits-section-title">AI Content</p>
+                            <p class="credits-item">Images, some articles and dialogue</p>
+                        </div>
+
+                        <div class="credits-group">
+                            <p class="credits-section-title">Music</p>
+                            <p class="credits-item">"Spellbound" — Kevin MacLeod (incompetech.com — CC BY 4.0)</p>
+                            <p class="credits-item">"Phantom from Space" — Kevin MacLeod (incompetech.com — CC BY 4.0)</p>
+                        </div>
+
+                        <div class="credits-group">
+                            <p class="credits-section-title">Sound</p>
+                            <p class="credits-item">Computer Hum — qubodup (freesound.org — CC0)</p>
+                            <p class="credits-item">Mouse Click — Mediasaur (freesound.org — CC0)</p>
+                            <p class="credits-item">Key Press — alpinemesh (freesound.org — CC0)</p>
+                        </div>
+                    </div>
+
+                    <button class="menu-btn credits-back-btn" id="closeStartCreditsBtn">
+                        Back
+                    </button>
+                </div>
+            </div>
+
+            <!-- CINEMATIC CREDITS OVERLAY -->
+            <div id="cinematicCreditsOverlay" class="cinematic-overlay" style="display: none;">
+                <div class="cinematic-skip-hint">Press ESC to Skip</div>
+                <div class="cinematic-scroll-wrapper">
+                    <div class="cinematic-content">
+                        <h1>ALTER POINT</h1>
+                        <p class="cinematic-subtitle">Thank you for playing the Demo</p>
+
+                        <div class="credit-block">
+                            <h3>AI Content</h3>
+                            <p>Images, some articles and dialogue</p>
+                        </div>
+
+                        <div class="credit-block">
+                            <h3>Music</h3>
+                            <p>"Spellbound" — Kevin MacLeod (incompetech.com — CC BY 4.0)</p>
+                            <p>"Phantom from Space" — Kevin MacLeod (incompetech.com — CC BY 4.0)</p>
+                        </div>
+
+                        <div class="credit-block">
+                            <h3>Sound</h3>
+                            <p>Computer Hum — qubodup (freesound.org — CC0)</p>
+                            <p>Mouse Click — Mediasaur (freesound.org — CC0)</p>
+                            <p>Key Press — alpinemesh (freesound.org — CC0)</p>
+                        </div>
+
+                        <div class="credits-group"
+                            style="margin-top: 0.5cqw; border-top: 1px dashed var(--window-border); padding-top: 1cqw;">
+                            <p class="credits-item"
+                                style="font-size: 0.95cqw; color: var(--text-soft); font-style: italic;">
+                                Thanks for playing the Alter Point demo. If you want to see where this goes, join our Discord.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="screen-container" style="display: none;" id="gameScreen" tabindex="0">
+
+            <div id="console-log" class="off">
+                <p class="line">[    0.000000] Linux version 6.8.0-45-generic (gcc 13.2.0) #45 SMP PREEMPT_DYNAMIC</p>
+                <p class="line">[    0.042104] x86/fpu: Enabled xstate features 0x7, context size is 832 bytes</p>
+                <p class="line">[    0.110281] BIOS-provided physical RAM map:</p>
+                <p class="line">[    0.320112] smpboot: Total of 4 processors activated (22400.00 BogoMIPS)</p>
+                <p class="line">[    0.640234] usbcore: registered new interface driver usbhid</p>
+                <p class="line warn">[    0.850119] <span class="status-warn">[ WARN ]</span> serial8250: ttyS0 at I/O 0x3f8 did not respond within timeout. Retrying...</p>
+                <p class="line">[    1.120556] pci 0000:00:00.0: probing bus 00</p>
+                <p class="line ok">[    1.450890] <span class="status-ok">[ OK ]</span> Started Journal Service.</p>
+                <p class="line ok">[    1.670213] <span class="status-ok">[ OK ]</span> Loaded Kernel Modules.</p>
+                <p class="line fail">[    1.890122] <span class="status-fail">[FAILED]</span> Failed to mount /mnt/storage.</p>
+                <p class="line warn">[    1.910334] <span class="status-warn">[ WARN ]</span> Dependency failed for Encrypted Swap (cryptswap1).</p>
+                <p class="line ok">[    2.120445] <span class="status-ok">[ OK ]</span> Mounted Root File System.</p>
+                <p class="line">[    2.250899] EXT4-fs (sda2): mounted filesystem 'MainData' with ordered data mode.</p>
+                <p class="line ok">[    2.660122] <span class="status-ok">[ OK ]</span> Started Network Time Synchronization.</p>
+                <p class="line ok">[    3.110456] <span class="status-ok">[ OK ]</span> Reached target Multi-User System.</p>
+                <p class="line ok">[    3.550789] <span class="status-ok">[ OK ]</span> Started Display Manager.</p>
+            </div>
+
+            <div id="desktop">
+
+            </div>
+
+            <div id="taskbar">
+                <div id="taskbar-start">
+                    <div id="taskbar-start-control">
+                        <div id="power-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
+                                <path
+                                    d="M440-480v-400h80v400h-80Zm40 280q-134 0-227-93t-93-227q0-79 36.5-148T298-782l58 58q-54 32-85 86.5T240-520q0 100 70 170t170 70q100 0 170-70t70-170q0-63-31-117.5T604-724l58-58q65 45 101.5 114T800-520q0 134-93 227t-227 93ZM320 0q-17 0-28.5-11.5T280-40q0-17 11.5-28.5T320-80q17 0 28.5 11.5T360-40q0 17-11.5 28.5T320 0Zm160 0q-17 0-28.5-11.5T440-40q0-17 11.5-28.5T480-80q17 0 28.5 11.5T520-40q0 17-11.5 28.5T480 0Zm160 0q-17 0-28.5-11.5T600-40q0-17 11.5-28.5T640-80q17 0 28.5 11.5T680-40q0 17-11.5 28.5T640 0Z" />
+                            </svg>
+
+                            <div id="power-popup" class="taskbar-start-controls-popup">
+                                <div id="shutdown">
+                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
+                                        width="24px" fill="#1f1f1f">
+                                        <path
+                                            d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-84 31.5-156.5T197-763l56 56q-44 44-68.5 102T160-480q0 134 93 227t227 93q134 0 227-93t93-227q0-67-24.5-125T707-707l56-56q54 54 85.5 126.5T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm-40-360v-440h80v440h-80Z" />
+                                    </svg>
+
+                                </div>
+
+                                <div id="restart">
+                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
+                                        width="24px">
+                                        <path
+                                            d="M440-122q-121-15-200.5-105.5T160-440q0-66 26-126.5T260-672l57 57q-38 34-57.5 79T240-440q0 88 56 155.5T440-202v80Zm80 0v-80q87-16 143.5-83T720-440q0-100-70-170t-170-70h-3l44 44-56 56-140-140 140-140 56 56-44 44h3q134 0 227 93t93 227q0 121-79.5 211.5T520-122Z" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <div id="taskbar-programs"></div>
+                <div id="taskbar-stats">
+                    <div id="taskbar-stats-controls">
+
+                        <div id="volume-btn" class="taskbar-stats-controls-btn">
+                            <svg class="volume-svg" xmlns="http://www.w3.org/2000/svg" height="24px"
+                                viewBox="0 -960 960 960" width="24px">
+                                <path
+                                    d="M792-56 671-177q-25 16-53 27.5T560-131v-82q14-5 27.5-10t25.5-12L480-368v208L280-360H120v-240h128L56-792l56-56 736 736-56 56Zm-8-232-58-58q17-31 25.5-65t8.5-70q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 53-14.5 102T784-288ZM650-422l-90-90v-130q47 22 73.5 66t26.5 96q0 15-2.5 29.5T650-422ZM480-592 376-696l104-104v208Zm-80 238v-94l-72-72H200v80h114l86 86Zm-36-130Z" />
+                            </svg>
+
+                            <svg class="volume-svg" xmlns="http://www.w3.org/2000/svg" height="24px"
+                                viewBox="0 -960 960 960" width="24px">
+                                <path
+                                    d="M560-131v-82q90-26 145-100t55-168q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 127-78 224.5T560-131ZM120-360v-240h160l200-200v640L280-360H120Zm440 40v-322q47 22 73.5 66t26.5 96q0 51-26.5 94.5T560-320ZM400-606l-86 86H200v80h114l86 86v-252ZM300-480Z" />
+                            </svg>
+
+                            <div id="volume-popup" class="taskbar-stats-controls-popup">
+                                <svg class="volume-svg" xmlns="http://www.w3.org/2000/svg" height="24px"
+                                    viewBox="0 -960 960 960" width="24px">
+                                    <path
+                                        d="M792-56 671-177q-25 16-53 27.5T560-131v-82q14-5 27.5-10t25.5-12L480-368v208L280-360H120v-240h128L56-792l56-56 736 736-56 56Zm-8-232-58-58q17-31 25.5-65t8.5-70q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 53-14.5 102T784-288ZM650-422l-90-90v-130q47 22 73.5 66t26.5 96q0 15-2.5 29.5T650-422ZM480-592 376-696l104-104v208Zm-80 238v-94l-72-72H200v80h114l86 86Zm-36-130Z" />
+                                </svg>
+
+                                <svg class="volume-svg" xmlns="http://www.w3.org/2000/svg" height="24px"
+                                    viewBox="0 -960 960 960" width="24px">
+                                    <path
+                                        d="M560-131v-82q90-26 145-100t55-168q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 127-78 224.5T560-131ZM120-360v-240h160l200-200v640L280-360H120Zm440 40v-322q47 22 73.5 66t26.5 96q0 51-26.5 94.5T560-320ZM400-606l-86 86H200v80h114l86 86v-252ZM300-480Z" />
+                                </svg>
+
+                                <input type="range" id="volume-slider" min="0" max="100" value="75">
+                                <span id="volume-percent">75%</span>
+                            </div>
+                        </div>
+
+                        <div id="ethernet-btn" class="taskbar-stats-controls-btn">
+                            <svg class="ethernet-svg" xmlns="http://www.w3.org/2000/svg" height="24px"
+                                viewBox="0 -960 960 960" width="24px">
+                                <path
+                                    d="m696-80-56-56 84-84-84-84 56-56 84 84 84-84 56 56-83 84 83 84-56 56-84-83-84 83Zm-216 0q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 10-.5 20t-1.5 20h-81q2-10 2.5-20t.5-20q0-20-2.5-40t-7.5-40H654q3 20 4.5 40t1.5 40v20q0 10-1 20h-80q1-10 1-20v-20q0-20-1.5-40t-4.5-40H386q-3 20-4.5 40t-1.5 40q0 20 1.5 40t4.5 40h174v80H404q12 43 31 82.5t45 75.5q18 0 35.5-2t35.5-4l18 78q-23 5-44.5 7.5T480-80ZM170-400h136q-3-20-4.5-40t-1.5-40q0-20 1.5-40t4.5-40H170q-5 20-7.5 40t-2.5 40q0 20 2.5 40t7.5 40Zm34-240h118q9-37 22.5-72.5T376-782q-55 18-99 54.5T204-640Zm172 462q-18-34-31.5-69.5T322-320H204q29 51 73 87.5t99 54.5Zm28-462h152q-12-43-31-82.5T480-798q-26 36-45 75.5T404-640Zm234 0h118q-29-51-73-87.5T584-782q18 34 31.5 69.5T638-640Z" />
+                            </svg>
+                            <svg class="ethernet-svg" xmlns="http://www.w3.org/2000/svg" height="24px"
+                                viewBox="0 -960 960 960" width="24px">
+                                <path
+                                    d="M325-111.5q-73-31.5-127.5-86t-86-127.5Q80-398 80-480.5t31.5-155q31.5-72.5 86-127t127.5-86Q398-880 480.5-880t155 31.5q72.5 31.5 127 86t86 127Q880-563 880-480.5T848.5-325q-31.5 73-86 127.5t-127 86Q563-80 480.5-80T325-111.5ZM480-162q26-36 45-75t31-83H404q12 44 31 83t45 75Zm-104-16q-18-33-31.5-68.5T322-320H204q29 50 72.5 87t99.5 55Zm208 0q56-18 99.5-55t72.5-87H638q-9 38-22.5 73.5T584-178ZM170-400h136q-3-20-4.5-39.5T300-480q0-21 1.5-40.5T306-560H170q-5 20-7.5 39.5T160-480q0 21 2.5 40.5T170-400Zm216 0h188q3-20 4.5-39.5T580-480q0-21-1.5-40.5T574-560H386q-3 20-4.5 39.5T380-480q0 21 1.5 40.5T386-400Zm268 0h136q5-20 7.5-39.5T800-480q0-21-2.5-40.5T790-560H654q3 20 4.5 39.5T660-480q0 21-1.5 40.5T654-400Zm-16-240h118q-29-50-72.5-87T584-782q18 33 31.5 68.5T638-640Zm-234 0h152q-12-44-31-83t-45-75q-26 36-45 75t-31 83Zm-200 0h118q9-38 22.5-73.5T376-782q-56 18-99.5 55T204-640Z" />
+                            </svg>
+
+                            <div id="ethernet-popup" class="taskbar-stats-controls-popup">
+
+                                <div id="quick-toggles-grid">
+                                    <div class="disabled-toggle">
+                                        <svg xmlns="http://w3.org" viewBox="0 0 24 24">
+                                            <path
+                                                d="M12 21l-12-12c2.9-2.9 6.8-4.5 11-4.5s8.1 1.6 11 4.5l-10 12zm0-14.5c-3.1 0-6 1.1-8.3 3.1l8.3 8.3 8.3-8.3c-2.3-2-5.2-3.1-8.3-3.1z" />
+                                        </svg>
+                                        <span>Wi-Fi</span>
+                                    </div>
+
+                                    <div id="airplane-container">
+                                        <svg xmlns="http://w3.org" viewBox="0 -960 960 960">
+                                            <path
+                                                d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm296.5-143.5Q560-327 560-360t-23.5-56.5Q513-440 480-440t-56.5 23.5Q400-393 400-360t23.5 56.5Q447-280 480-280t56.5-23.5ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" />
+                                        </svg>
+                                        <span>VPN Proxy</span>
+                                    </div>
+                                </div>
+
+                                <div class="sys-separator"></div>
+
+                                <div id="ethernet-container">
+                                    <svg class="ethernet-svg" xmlns="http://www.w3.org/2000/svg" height="24px"
+                                        viewBox="0 -960 960 960" width="24px">
+                                        <path
+                                            d="m696-80-56-56 84-84-84-84 56-56 84 84 84-84 56 56-83 84 83 84-56 56-84-83-84 83Zm-216 0q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 10-.5 20t-1.5 20h-81q2-10 2.5-20t.5-20q0-20-2.5-40t-7.5-40H654q3 20 4.5 40t1.5 40v20q0 10-1 20h-80q1-10 1-20v-20q0-20-1.5-40t-4.5-40H386q-3 20-4.5 40t-1.5 40q0 20 1.5 40t4.5 40h174v80H404q12 43 31 82.5t45 75.5q18 0 35.5-2t35.5-4l18 78q-23 5-44.5 7.5T480-80ZM170-400h136q-3-20-4.5-40t-1.5-40q0-20 1.5-40t4.5-40H170q-5 20-7.5 40t-2.5 40q0 20 2.5 40t7.5 40Zm34-240h118q9-37 22.5-72.5T376-782q-55 18-99 54.5T204-640Zm172 462q-18-34-31.5-69.5T322-320H204q29 51 73 87.5t99 54.5Zm28-462h152q-12-43-31-82.5T480-798q-26 36-45 75.5T404-640Zm234 0h118q-29-51-73-87.5T584-782q18 34 31.5 69.5T638-640Z" />
+                                    </svg>
+                                    <svg class="ethernet-svg" xmlns="http://www.w3.org/2000/svg" height="24px"
+                                        viewBox="0 -960 960 960" width="24px">
+                                        <path
+                                            d="M325-111.5q-73-31.5-127.5-86t-86-127.5Q80-398 80-480.5t31.5-155q31.5-72.5 86-127t127.5-86Q398-880 480.5-880t155 31.5q72.5 31.5 127 86t86 127Q880-563 880-480.5T848.5-325q-31.5 73-86 127.5t-127 86Q563-80 480.5-80T325-111.5ZM480-162q26-36 45-75t31-83H404q12 44 31 83t45 75Zm-104-16q-18-33-31.5-68.5T322-320H204q29 50 72.5 87t99.5 55Zm208 0q56-18 99.5-55t72.5-87H638q-9 38-22.5 73.5T584-178ZM170-400h136q-3-20-4.5-39.5T300-480q0-21 1.5-40.5T306-560H170q-5 20-7.5 39.5T160-480q0 21 2.5 40.5T170-400Zm216 0h188q3-20 4.5-39.5T580-480q0-21-1.5-40.5T574-560H386q-3 20-4.5 39.5T380-480q0 21 1.5 40.5T386-400Zm268 0h136q5-20 7.5-39.5T800-480q0-21-2.5-40.5T790-560H654q3 20 4.5 39.5T660-480q0 21-1.5 40.5T654-400Zm-16-240h118q-29-50-72.5-87T584-782q18 33 31.5 68.5T638-640Zm-234 0h152q-12-44-31-83t-45-75q-26 36-45 75t-31 83Zm-200 0h118q9-38 22.5-73.5T376-782q-56 18-99.5 55T204-640Z" />
+                                    </svg>
+
+                                    <div id="ethernet-texts">
+                                        <span>Ethernet Connection</span>
+                                        <span id="internet-status">Connected</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div id="taskbar-date">
+                        <span id="tb-time">00:00</span>
+                        <span id="tb-date">00:00</span>
+
+                        <div id="date-popup" class="win-date-popup">
+                            <div class="cal-header">
+                                <span id="cal-month-year" class="cal-title">July 2026</span>
+                                <div class="cal-arrows">
+                                    <span id="cal-prev-btn">⌃</span>
+                                    <span id="cal-next-btn">⌄</span>
+                                </div>
+                            </div>
+                            <div id="cal-days-container" class="cal-grid">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

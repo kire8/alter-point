@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>
+        :root {
+            --scale: 1
+        }
+    </style>
+    <link rel="stylesheet" href="browserPage.css" />
+    <link rel="stylesheet" href="inspector.css" />
+    <script src="browserPage.js"></script>
+
+    <style>
+        :root {
+            --primary: #0a192f;
+            --secondary: #172a45;
+            --accent: #d4af37;
+            --alert: #b22222;
+            --text-light: #f8f9fa;
+            --text-dark: #333333;
+        }
+
+        .content {
+            width: 100%;
+            min-height: 100%;
+            background: #f4f6f9;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        /* Header & Navigation Bar */
+        .gov-header {
+            background: var(--primary);
+            color: var(--text-light);
+            width: 100%;
+            padding: 15px 30px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .badge-placeholder {
+            width: 50px;
+            height: 50px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 11px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--text-light);
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .emergency-banner {
+            background: var(--alert);
+            color: white;
+            padding: 8px 16px;
+            font-weight: 700;
+            border-radius: 4px;
+            font-size: 14px;
+            text-transform: uppercase;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(rgba(10, 25, 47, 0.9), rgba(23, 42, 69, 0.95));
+            width: 100%;
+            padding: 60px 40px;
+            box-sizing: border-box;
+            text-align: center;
+            color: white;
+        }
+
+        .hero-section h1 {
+            margin: 0 0 15px 0;
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-section p {
+            margin: 0 0 30px 0;
+            color: #adc6ff;
+            font-size: 16px;
+        }
+
+        /* Database Grid & Structure */
+        .database-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--alert);
+            padding-left: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            width: 100%;
+        }
+
+        /* Case Cards Styles */
+        .case-card {
+            background: white;
+            border-radius: 6px;
+            overflow: visible;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e1e4e8;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .case-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 280px;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-weight: 600;
+            border-bottom: 3px solid var(--accent);
+            position: relative;
+        }
+
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status-tag {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--alert);
+            color: white;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .case-info {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .case-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .details-list {
+            margin: 0 0 20px 0;
+            padding: 0;
+            list-style: none;
+            font-size: 14px;
+        }
+
+        .details-list li {
+            margin-bottom: 6px;
+            color: #555;
+        }
+
+        .details-list strong {
+            color: var(--text-dark);
+        }
+
+        .view-btn {
+            margin-top: auto;
+            background: var(--secondary);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .view-btn:hover {
+            background: var(--primary);
+        }
+
+        @container main-zone (max-width: 1100px) {
+            .cases-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @container main-zone (max-width: 800px) {
+            .cases-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .gov-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+
+        @container main-zone (max-width: 500px) {
+            .cases-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-section h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+
+    <script type="module">
+        browser.updateTitle("Federal Registry for Missing Individuals - FRMI")
+        let html = ""
+        const hasImage = ["1020", "1202", "2171", "3167", "3730", "4482", "5656", "6834", "8580"]
+        const allCords = { "1202": ["1.8", "20.7", "67.0", "96.8"], "1020": ["1.1", "1.0", "92.3", "98.2"], "2171": ["3.2", "14.8", "83.2", "96.1"], "3167": ["7.8", "25.8", "58.7", "91.5"], "3730": ["6.0", "18.1", "65.1", "92.9"], "4482": ["5.7", "15.8", "71.8", "93.6"], "5656": ["2.2", "18.5", "66.4", "96.8"], "6834": ["5.7", "7.4", "85.6", "93.3"], "8580": ["7.1", "19.1", "64.8", "91.9"] }
+
+        const analyticRefs = browser._fetch("GET", "externalAnalyticRefs")["frmi.gov"]
+
+        for (const _case of browser.DB) {
+            const { dateOpened } = browser.dynamicDB.find(e => e.caseId === _case.caseId)
+            const cords = allCords[_case.caseId]
+            html += ` <div class="case-card">
+                        <div class="image-placeholder">
+                            ${Object.hasOwn(allCords, _case.caseId) ? `<div class="analytic-container" style="top: ${cords[0]}%; left: ${cords[1]}%; width: ${cords[2]}%; height: ${cords[3]}%;">
+                        <div class="badge">
+                            <span class="name">${analyticRefs[_case.caseId]}</span>
+                        </div>
+                    </div>` : ""}
+                            ${hasImage.includes(_case.caseId) ? `<img src="assets/browser/frmi/${_case.caseId}.png">` : `<span>PHOTO NOT AVAILABLE</span>`}
+                            <div class="status-tag">Missing</div>
+                        </div>
+                        <div class="case-info">
+                            <h3 class="case-name"> ${_case.subjectName}</h3>
+                            <ul class="details-list">
+                                <li><strong>Case File:</strong> #${_case.caseId}</li>
+                                <li><strong>Age Missing:</strong> ${_case.age}</li>
+                                <li><strong>Gender:</strong> ${_case.gender}</li>
+                                <li><strong>Date Opened:</strong> ${dateOpened}</li>
+                            </ul>
+                            <div class="view-btn" onClick="browser.goTo('frmi.gov/case?c=${_case.caseId}')">View Case Details</div>
+                        </div>
+                    </div>`
+        }
+        document.querySelector(".cases-grid").innerHTML = html
+
+        function sacredViewModeSet(type) {
+            document.querySelector(".main").classList[type ? "add" : "remove"]("analytic-mode")
+        }
+
+        sacredViewModeSet(browser._fetch("GET", "sacredViewCount") > 0)
+
+        window.addEventListener('message', (event) => {
+            const data = event.data
+            if (data.type === "sacredViewMode") sacredViewModeSet(data.mode)
+        });
+    </script>
+</head>
+
+<body>
+    <div class="main">
+        <div class="content">
+
+            <!-- Gov Header -->
+            <header class="gov-header">
+                <div class="brand-section">
+                    <div class="badge-placeholder">FRMI<br>OFFICIAL</div>
+                    <div class="logo">Federal Registry for <span>Missing Individuals</span></div>
+                </div>
+                <div class="emergency-banner">FRMI Tip Line: 1-800-555-0148</div>
+            </header>
+
+            <!-- Hero Area -->
+            <section class="hero-section">
+                <h1>FEDERAL REGISTRY FOR MISSING INDIVIDUALS</h1>
+                <p>Have information about a missing person? Search the registry below or contact the FRMI tip line. Tips may be submitted anonymously.</p>
+            </section>
+
+            <!-- Database Section -->
+            <main class="database-container">
+                <h2 class="section-title">Active Case Registry</h2>
+
+                <div class="cases-grid"></div>
+            </main>
+
+        </div>
+    </div>
+</body>
+
+</html>

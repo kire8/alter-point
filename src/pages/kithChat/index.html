@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>
+        :root {
+            --scale: 1
+        }
+    </style>
+    <link rel="stylesheet" href="browserPage.css" />
+    <link rel="stylesheet" href="inspector.css" />
+    <script src="browserPage.js"></script>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #eef2ff;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --msg-inbound: #f1f5f9;
+            --msg-outbound: #4f46e5;
+            --focus-ring: rgba(79, 70, 229, 0.15);
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .content {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-main);
+            color: var(--text-dark);
+            display: flex;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* SIDEBAR PANEL */
+        .sidebar {
+            width: 360px;
+            height: 100%;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.02);
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 0 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 77px;
+            background: var(--bg-card);
+        }
+
+        .sidebar-tabs {
+            display: flex;
+            background: var(--msg-inbound);
+            padding: 4px;
+            border-radius: 10px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-dark);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--text-dark);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-container {
+            display: none;
+            padding: 16px 24px 0 24px;
+            background: var(--bg-card);
+        }
+
+        .search-container.active {
+            display: block;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            font-size: 14px;
+            outline: none;
+            background: var(--bg-main);
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            background: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+        }
+
+        .panel-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 14px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .chat-item:hover {
+            background: var(--msg-inbound);
+        }
+
+        .chat-item.active {
+            background: var(--primary-light);
+            border: 1px solid rgba(79, 70, 229, 0.1);
+        }
+
+        .avatar-container {
+            position: relative;
+            margin-right: 14px;
+            flex-shrink: 0;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            overflow: hidden;
+            background: #cbd5e1;
+            box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 3px solid var(--bg-card);
+            background: #94a3b8;
+            transition: all 0.2s ease;
+        }
+
+        .chat-item:hover .status-dot {
+            border-color: var(--msg-inbound);
+        }
+
+        .chat-item.active .status-dot {
+            border-color: var(--primary-light);
+        }
+
+        .status-dot.online {
+            background: var(--success);
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-dark);
+        }
+
+        .chat-preview {
+            font-size: 13px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .action-container {
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .req-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .req-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .req-status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .req-status.sent {
+            background: #fef3c7;
+            color: var(--warning);
+            border: 1px solid #fde68a;
+        }
+
+        /* CHAT WINDOW */
+        .chat-window {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: #f8fafc;
+            position: relative;
+        }
+
+        .window-header {
+            height: 77px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+            z-index: 5;
+        }
+
+        .active-user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .active-user-name {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .active-user-status {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .active-user-status.online::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+        }
+
+        .messages-zone {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message-row {
+            display: flex;
+            width: 100%;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-row.incoming {
+            justify-content: flex-start;
+        }
+
+        .message-row.outgoing {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+            max-width: 65%;
+        }
+
+        .incoming .message-content {
+            align-items: flex-start;
+        }
+
+        .outgoing .message-content {
+            align-items: flex-end;
+        }
+
+        .message-bubble {
+            padding: 12px 18px;
+            border-radius: 20px;
+            font-size: 15px;
+            line-height: 1.5;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .incoming .message-bubble {
+            background: var(--bg-card);
+            color: var(--text-dark);
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .outgoing .message-bubble {
+            background: var(--msg-outbound);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .msg-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            padding: 0 4px;
+        }
+
+        /* TYPING INDICATOR */
+        .typing-indicator {
+            display: flex !important;
+            gap: 4px;
+            align-items: center;
+            padding: 16px 20px !important;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+                opacity: 0.4;
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .blocked-zone {
+            display: none;
+            padding: 40px;
+            background: #fffdf5;
+            border-top: 1px solid #fef3c7;
+            text-align: center;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .blocked-text {
+            color: var(--warning);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .dialogue-zone {
+            display: none;
+            padding: 16px 24px 24px 24px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .dialogue-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .dialogue-options-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .dialogue-option {
+            background: var(--primary-light);
+            border: 1px solid var(--primary);
+            padding: 10px 18px;
+            border-radius: 20px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--primary);
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(79, 70, 229, 0.05);
+        }
+
+        .dialogue-option:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(79, 70, 229, 0.2);
+        }
+
+        /* DUMMY INPUT BAR */
+        .chat-input-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: var(--msg-inbound);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            font-size: 20px;
+            font-weight: 400;
+        }
+
+        .icon-btn.send {
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+        }
+
+        .dummy-input {
+            flex: 1;
+            padding: 12px 20px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: not-allowed;
+            user-select: none;
+        }
+    </style>
+</head>
+
+<body>
+    <script type="module">
+        if (!browser._fetch("GET", "kithChatAccount")) browser.goTo("kithchat.com/auth")
+        else {
+            document.querySelector(".content").style.display = ""
+        }
+        browser.updateTitle("KithChat")
+
+        const analyticRefs = browser._fetch("GET", "externalAnalyticRefs")["kithchat.com"]
+
+        function getCurrentTime(time) {
+            return new Date(time ?? browser.getTime()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        let networkCharacters = browser.dynamicDB
+
+        const defaultNPCDialogue = { "100": { "player_choices": [{ "text": "Hi", "next_node": "200" }] }, "200": { "npc_responses": ["who is this?", "do i know you?", "wrong number?", "sorry, who's this", "i don't have this number saved"], "player_choices": [{ "text": "Sorry, this is Zoe. Just trying to meet new people", "next_node": "300" }, { "text": "Honestly? I picked a number at random", "next_node": "400" }, { "text": "Nvm, sorry", "next_node": "900" }] }, "300": { "npc_responses": ["you text random people for fun?", "that's kinda weird", "ok not gonna lie that's a little strange", "wasn't expecting that"], "player_choices": [{ "text": "I get lonely sometimes", "next_node": "310" }, { "text": "Yeah. Thought I'd try something different", "next_node": "320" }, { "text": "Forget it, sorry for bothering you", "next_node": "900" }] }, "310": { "npc_responses": ["i get it but that's not really how people meet", "there are better ways to meet people y'know", "lonely or not this is kinda awkward"], "player_choices": [{ "text": "You're right", "next_node": "800" }, { "text": "Can we just talk for a minute?", "next_node": "500" }] }, "320": { "npc_responses": ["different isn't always good", "and you thought someone would actually answer?", "well. i guess i'm answering"], "player_choices": [{ "text": "Honestly didn't think it'd work", "next_node": "330" }, { "text": "Yeah, worth a shot", "next_node": "500" }] }, "330": { "npc_responses": ["lucky you", "idk why i'm still replying", "you caught me bored"], "player_choices": [{ "text": "So how's your day going?", "next_node": "600" }, { "text": "Never mind. Have a good one", "next_node": "800" }] }, "400": { "npc_responses": ["you WHAT", "you just text random numbers??", "that's creepy", "yeah no"], "player_choices": [{ "text": "Sorry. I'll stop", "next_node": "900" }, { "text": "It's harmless, come on", "next_node": "410" }] }, "410": { "npc_responses": ["not from where i'm sitting", "you're making me uncomfortable", "please stop texting me", "i'm done with this"], "player_choices": [{ "text": "Ok. Sorry", "next_node": "900" }, { "text": "Wait, one question", "next_node": "420" }] }, "420": { "npc_responses": ["no.", "blocked", "...", "text all you want, i won't see it"], "player_choices": [] }, "500": { "npc_responses": ["one minute. that's it", "fine. go ahead", "you've got like thirty seconds"], "player_choices": [{ "text": "What's your name?", "next_node": "510" }, { "text": "What are you up to?", "next_node": "520" }, { "text": "Actually, never mind", "next_node": "800" }] }, "510": { "npc_responses": ["not telling a stranger that", "nice try", "i don't give out personal info"], "player_choices": [{ "text": "Fair enough", "next_node": "800" }, { "text": "That's understandable", "next_node": "600" }] }, "520": { "npc_responses": ["watching something", "trying to relax", "working, actually", "none of your business. just chilling"], "player_choices": [{ "text": "Hope I'm not interrupting", "next_node": "610" }, { "text": "Sounds nice", "next_node": "600" }] }, "600": { "npc_responses": ["you're less weird than i thought", "still wouldn't recommend texting strangers tho", "you seem ok"], "player_choices": [{ "text": "Maybe we can talk again sometime?", "next_node": "700" }, { "text": "Thanks for talking to me", "next_node": "800" }] }, "610": { "npc_responses": ["a little yeah", "kinda", "it's fine"], "player_choices": [{ "text": "I'll let you get back to it", "next_node": "800" }, { "text": "One last thing...", "next_node": "700" }] }, "700": { "npc_responses": ["maybe", "we'll see", "no promises", "if you text again and don't make it weird"], "player_choices": [{ "text": "Deal", "next_node": "800" }] }, "800": { "npc_responses": ["take care", "have a good one", "see ya... maybe", "bye"], "player_choices": [] }, "900": { "npc_responses": ["bye", "good luck", "pls stop texting random people"], "player_choices": [] } }
+        const storyRelatedNPCDialogue = { "100": { "player_choices": [{ "text": "Hi", "next_node": "200" }] }, "200": { "npc_responses": ["hey. random message, do i know you?"], "player_choices": [{ "text": "I'm a close friend of your girlfriend. I haven't been able to reach her in days. Do you know where she is?", "next_node": "300" }, { "text": "Sorry, this is sudden but I need your help. It's urgent", "next_node": "400" }] }, "300": { "npc_responses": ["that's weird, she's never mentioned you. what's your name?"], "player_choices": [{ "text": "Zoe", "next_node": "800" }, { "text": "I'd rather not say until I know she's safe", "next_node": "500" }] }, "400": { "npc_responses": ["urgent how? you're being really vague. who are you and why are you texting me about her?"], "player_choices": [{ "text": "Sorry, I'm panicking. It's Zoe", "next_node": "700" }, { "text": "I can't explain over text. Just tell me where she is", "next_node": "600" }] }, "500": { "npc_responses": ["yeah that's super sketchy. i'm not telling a stranger anything. are you gonna tell me who you are or not?"], "player_choices": [{ "text": "Wait, sorry! It's Zoe. Please just listen", "next_node": "800" }, { "text": "Why do you need my name so badly? I just need to know she's okay", "next_node": "900" }] }, "600": { "npc_responses": ["you're demanding my girlfriend's location and you won't say who you are or why. you realize how that sounds?"], "player_choices": [{ "text": "Okay, I'll slow down. I'm just worried. I'm Zoe", "next_node": "700" }, { "text": "If you actually cared about her you'd just answer", "next_node": "650" }] }, "650": { "npc_responses": ["wow. don't guilt trip me when you're the one being creepy. i'm not doing this"], "player_choices": [{ "text": "That was out of line, sorry. I'm her friend, Zoe", "next_node": "700" }, { "text": "Are you going to help me or not?", "next_node": "675" }] }, "675": { "npc_responses": ["my thumb is literally on the block button. give me one reason not to"], "player_choices": [{ "text": "Wait, please don't. I'm Zoe, we've been close for years", "next_node": "700" }] }, "700": { "npc_responses": ["ok... Zoe. why didn't you start with that? what's actually going on?"], "player_choices": [{ "text": "I haven't been able to reach her in days and I'm scared something happened", "next_node": "800" }, { "text": "I can't get into it over text. Have you seen her?", "next_node": "900" }] }, "800": { "npc_responses": ["i really hope this is a joke. if it's not, you've got the wrong person"], "player_choices": [{ "text": "What do you mean? Why?", "next_node": "1000" }, { "text": "Do I sound like I'm joking?", "next_node": "850" }] }, "850": { "npc_responses": ["you sound like someone messing with me and doing a bad job of it"], "player_choices": [{ "text": "Sorry, I'm just stressed. What did you mean, wrong person?", "next_node": "1000" }] }, "900": { "npc_responses": ["you won't give me a straight answer. major stalker vibes rn"], "player_choices": [{ "text": "No, I swear, it's Zoe. I'm freaking out because she never ignores me", "next_node": "800" }, { "text": "I just have a really bad feeling something happened to her", "next_node": "950" }] }, "950": { "npc_responses": ["if you really think something happened, call the police. don't harass me while hiding stuff"], "player_choices": [{ "text": "You're right, I'm handling this badly. I'm her friend, Zoe. Please", "next_node": "800" }, { "text": "You're wasting my time", "next_node": "975" }] }, "975": { "npc_responses": ["wasting YOUR time? you texted me like a psycho. give me a name or bye"], "player_choices": [{ "text": "Look, I'm sorry. I'm Zoe. Just tell me if she's there", "next_node": "800" }] }, "1000": { "npc_responses": ["because my girlfriend Chloe is sitting right next to me. and she has no idea who 'Zoe' is"], "player_choices": [] } }
+
+        let activeChatId = null;
+        let currentTab = "chats";
+
+        const palettes = [
+            { bg: "#ffe4e6", color: "#991b1b" },
+            { bg: "#e0f2fe", color: "#0369a1" },
+            { bg: "#fef3c7", color: "#92400e" }
+        ];
+
+        const panelList = document.getElementById("panelList");
+        const listTitle = document.getElementById("listTitle");
+        const searchContainer = document.getElementById("searchContainer");
+        const searchInput = document.getElementById("searchInput");
+        const activeUserName = document.getElementById("activeUserName");
+        const activeUserStatus = document.getElementById("activeUserStatus");
+        const messagesZone = document.getElementById("messagesZone");
+        const dialogueZone = document.getElementById("dialogueZone");
+        const blockedZone = document.getElementById("blockedZone");
+        const blockedText = document.getElementById("blockedText");
+        const optionsList = document.getElementById("optionsList");
+
+        window.switchTab = function (tabType) {
+            currentTab = tabType;
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            if (tabType === 'chats') {
+                document.getElementById("tabChats").classList.add("active");
+                searchContainer.classList.remove("active");
+                listTitle.textContent = "Direct Messages";
+            } else {
+                document.getElementById("tabDiscover").classList.add("active");
+                searchContainer.classList.add("active");
+                listTitle.textContent = "Find New Contacts";
+                searchInput.value = "";
+            }
+            renderSidebar();
+        }
+
+        function updateSidebar(data) {
+            const chatItem = document.getElementById("chat-item-" + data.id)
+
+            if (data.type === "friend_accept" && currentTab === "chats") {
+                const char = networkCharacters.find(e => e.id === data.id)
+                const item = createSidebarItem(char)
+                if (!panelList.children[0].classList.contains("chat-item")) panelList.children[0].remove()
+                panelList.appendChild(item)
+                return
+            }
+            if (!chatItem) return
+
+            if (data.type === "friend_accept" || data.type === "friend_reject") {
+                chatItem.remove()
+            }
+            if (data.type === "last_message") {
+                const target = chatItem.querySelector(".chat-preview")
+                if (!target) return
+                target.textContent = data.value
+            }
+            else if (data.type === "status_change") {
+                const target = chatItem.querySelector(".status-dot")
+                if (!target) return
+                if (data.value) target.classList.add("online")
+                else {
+                    target.classList.remove("online")
+                }
+            }
+            else if (data.type === "state_change") {
+                const target = chatItem.querySelector(".chat-preview")
+                if (!target) return
+                target.textContent = data.value.state === 1 ? "typing" : data.value.text
+            }
+        }
+
+        function updateActiveUser(isOnline) {
+            if (isOnline) {
+                activeUserStatus.className = "active-user-status online";
+                activeUserStatus.textContent = "Active now";
+            } else {
+                activeUserStatus.className = "active-user-status";
+                activeUserStatus.textContent = "Offline";
+            }
+        }
+
+        function updateChatWindow(data) {
+            if (data.id !== activeChatId) return
+            if (data.type === "status_change") updateActiveUser(data.value)
+            else if (data.type === "state_change") {
+                const isTyping = data.value.state === 1
+                const row = document.createElement("div")
+                row.className = `message-row ${data.value.type ?? "incoming"}`;
+
+                if (isTyping) {
+                    row.innerHTML = `
+                    <div class="message-content">
+                        <div class="message-bubble typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>`;
+                }
+                else {
+                    document.querySelector(".message-bubble.typing-indicator")?.remove()
+                    const timeHtml = `<div class="msg-time">${getCurrentTime(data.value.time)}</div>`;
+                    row.innerHTML = `
+                    <div class="message-content">
+                        <div class="message-bubble">${data.value.text}</div>
+                        ${timeHtml}
+                    </div>`;
+                }
+                messagesZone.appendChild(row);
+                messagesZone.scrollTo({ top: messagesZone.scrollHeight, behavior: 'smooth' });
+                renderDialogueOptions()
+            }
+        }
+
+        window.addEventListener('message', (event) => {
+            const data = event.data
+            if (data.type === "gameTick") return
+            updateSidebar(data)
+            updateChatWindow(data)
+        });
+
+        function createSidebarItem(char) {
+            const item = document.createElement("div");
+            item.id = "chat-item-" + char.id
+            item.className = `chat-item ${char.id === activeChatId ? 'active' : ''}`;
+
+            const initials = char.name.split(" ").map(n => n[0]).join("").toUpperCase().substring(0, 2);
+            const colors = palettes[char.avatarPalette] || palettes[0];
+            const lastMsg = char.history[char.history.length - 1];
+
+            let preview = "No connection history";
+            if (lastMsg) {
+                if (lastMsg.state === 0) {
+                    let safeLastMsg = char.history.find(e => e.state === 2)?.text
+                    if (safeLastMsg) preview = safeLastMsg
+                }
+                else if (lastMsg.state === 1) {
+                    preview = "Typing..."
+                }
+                else {
+                    preview = lastMsg.text;
+                }
+            }
+
+            let rightActionHTML = "";
+            if (currentTab === "discover") {
+                if (char.friendRequestStatus === "none") {
+                    rightActionHTML = '<div class="action-container"><button class="req-btn">Add Friend</button></div>';
+                } else if (char.friendRequestStatus === "sent") {
+                    rightActionHTML = '<div class="action-container"><span class="req-status sent">Pending</span></div>';
+                }
+            }
+
+            item.innerHTML = `
+                <div class="avatar-container">
+                    <div class="avatar" style="background: ${colors.bg}; color: ${colors.color};">
+                        ${(Object.hasOwn(analyticRefs, char.id) && char.avatar) ? ` <div class="analytic-container" style="top: 0%; left: 0%; width: 100%; height: 100%;">
+                        <div class="badge">
+                            <span class="name">${analyticRefs[char.id][0]}</span>
+                        </div>
+                    </div>`: ""}
+
+                        ${char.avatar ? `<img src="assets/browser/kithchat/${char.avatar}.png">` : `<span>${initials}</span>`}</div>
+                    <div class="status-dot ${char.isOnline ? 'online' : ''}">
+
+                    ${Object.hasOwn(analyticRefs, char.id) ? ` <div class="analytic-container" style="top: -20%; left: -20%; width: 150%; height: 150%;">
+                        <div class="badge">
+                            <span class="name">${analyticRefs[char.id][1]}</span>
+                        </div>
+                    </div>`: ""}
+
+                        </div>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name-row"><span class="chat-name">${char.name}</span></div>
+                    <div class="chat-preview">${currentTab === 'chats' ? preview : 'Click to view profile'}</div>
+                </div>
+                ${rightActionHTML}
+            `;
+
+            const btn = item.querySelector(".req-btn");
+            if (btn) {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    char.friendRequestStatus = "sent";
+                    item.querySelector(".action-container").innerHTML = '<div class="action-container"><span class="req-status sent">Pending</span></div>'
+                    if (activeChatId === char.id) renderChatWindow();
+                });
+            }
+
+            item.addEventListener("click", () => {
+                activeChatId = char.id;
+                renderChatWindow();
+                for (let i of [...document.querySelectorAll(".chat-item.active")]) i.classList.remove("active")
+                item.classList.add("active")
+            });
+            return item
+        }
+
+        function renderSidebar() {
+            panelList.innerHTML = "";
+            const query = searchInput.value.toLowerCase().trim();
+            let dataset = networkCharacters;
+
+            if (currentTab === "chats") {
+                dataset = networkCharacters.filter(c => c.isFriend);
+            } else {
+                dataset = networkCharacters.filter(c => c.friendRequestStatus !== "accepted" && c.friendRequestStatus !== "rejected")
+                if (query) {
+                    dataset = dataset.filter(c => c.name.toLowerCase().includes(query));
+                }
+                dataset = dataset.slice(0, 50)
+            }
+
+            if (dataset.length === 0) {
+                panelList.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:14px;">No contacts found</div>';
+                return;
+            }
+
+            dataset.forEach(char => {
+                const item = createSidebarItem(char)
+                panelList.appendChild(item);
+            });
+        }
+
+        function renderChatWindow() {
+            const currentChat = networkCharacters.find(c => c.id === activeChatId);
+            if (!currentChat) return;
+
+            activeUserName.textContent = currentChat.name;
+
+            updateActiveUser(currentChat.isOnline)
+
+            messagesZone.innerHTML = "";
+
+            currentChat.history.forEach(msg => {
+                const row = document.createElement("div");
+                if (msg.state === 0) return
+                const isTyping = msg.state === 1
+
+                row.className = `message-row ${isTyping ? 'incoming' : msg.type}`;
+
+                if (isTyping) {
+                    row.innerHTML = `
+                    <div class="message-content">
+                        <div class="message-bubble typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>`;
+                } else {
+                    const timeHtml = `<div class="msg-time">${getCurrentTime(msg.time)}</div>`;
+                    row.innerHTML = `
+                    <div class="message-content">
+                        <div class="message-bubble">${msg.text}</div>
+                        ${timeHtml}
+                    </div>`;
+                }
+                messagesZone.appendChild(row);
+            });
+
+            messagesZone.scrollTo({ top: messagesZone.scrollHeight, behavior: 'smooth' });
+
+            if (!currentChat.isFriend) {
+                dialogueZone.style.display = "none";
+                blockedZone.style.display = "flex";
+
+                if (currentChat.friendRequestStatus === "none") {
+                    blockedText.textContent = `You must send a friend request to talk to ${currentChat.name}.`;
+                } else if (currentChat.friendRequestStatus === "sent") {
+                    blockedText.textContent = `Friend request sent. Waiting for ${currentChat.name} to accept...`;
+                }
+            } else {
+                blockedZone.style.display = "none";
+                dialogueZone.style.display = "flex";
+                renderDialogueOptions();
+            }
+        }
+
+        function renderDialogueOptions() {
+            optionsList.innerHTML = "";
+
+            const currentChat = networkCharacters.find(c => c.id === activeChatId);
+            const dialogue = currentChat.storyRelated ? storyRelatedNPCDialogue : defaultNPCDialogue
+
+            const currentMessage = currentChat.history.at(-1)
+            if (currentMessage && currentMessage.state !== 2) return
+
+            let dialogueOptions = []
+            if (!currentMessage) dialogueOptions = dialogue[100]
+            else {
+                const node = currentMessage.current_node
+                if (!node) return
+                dialogueOptions = dialogue[node]
+            }
+
+            dialogueOptions.player_choices.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "dialogue-option";
+                btn.textContent = opt.text;
+                btn.addEventListener("click", () => {
+                    if (currentChat) {
+                        const obj = { type: "outgoing", text: opt.text, next_node: opt.next_node, time: browser.getTime() }
+                        currentChat.history.push(obj);
+                        updateSidebar({ id: activeChatId, type: "last_message", value: opt.text })
+                        updateChatWindow({ id: activeChatId, type: "state_change", value: { state: 2, ...obj } })
+                    }
+                });
+                optionsList.appendChild(btn);
+            });
+        }
+
+        searchInput.addEventListener("input", renderSidebar);
+
+        renderSidebar();
+        renderChatWindow();
+
+        function sacredViewModeSet(type) {
+            document.querySelector(".main").classList[type ? "add" : "remove"]("analytic-mode")
+        }
+
+        sacredViewModeSet(browser._fetch("GET", "sacredViewCount") > 0)
+
+        window.addEventListener('message', (event) => {
+            const data = event.data
+            if (data.type === "sacredViewMode") sacredViewModeSet(data.mode)
+        });
+    </script>
+
+    <div class="main">
+        <div class="content" style="display: none;">
+
+            <!-- SIDEBAR CONTAINER -->
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-tabs">
+                        <button id="tabChats" class="tab-btn active" onclick="switchTab('chats')">Chats</button>
+                        <button id="tabDiscover" class="tab-btn" onclick="switchTab('discover')">Find Friends</button>
+                    </div>
+                </div>
+
+                <div class="search-container" id="searchContainer">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search contacts..."
+                        autocomplete="off">
+                </div>
+
+                <div id="listTitle"
+                    style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; padding: 16px 24px 8px 24px;">
+                    Direct Messages</div>
+
+                <div class="panel-list" id="panelList"></div>
+            </div>
+
+            <!-- MAIN CHAT WINDOW CONTAINER -->
+            <div class="chat-window">
+                <div class="window-header">
+                    <div class="active-user-info">
+                        <div class="active-user-name" id="activeUserName">Loading...</div>
+                        <div class="active-user-status" id="activeUserStatus">Offline</div>
+                    </div>
+                </div>
+
+                <div class="messages-zone" id="messagesZone"></div>
+
+                <!-- NOT FRIEND STATE PANELS -->
+                <div class="blocked-zone" id="blockedZone">
+                    <div class="blocked-text" id="blockedText">You must be friends to talk.</div>
+                </div>
+
+                <div class="dialogue-zone" id="dialogueZone">
+                    <div class="dialogue-title">Quick Replies</div>
+                    <div class="dialogue-options-list" id="optionsList"></div>
+
+                    <div class="chat-input-bar">
+                        <button class="icon-btn">+</button>
+                        <div class="dummy-input">Select a response above...</div>
+                        <button class="icon-btn send">➤</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

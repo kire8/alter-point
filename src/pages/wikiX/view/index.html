@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>
+        :root {
+            --scale: 1
+        }
+    </style>
+    <link rel="stylesheet" href="browserPage.css" />
+    <link rel="stylesheet" href="inspector.css" />
+    <script src="browserPage.js"></script>
+
+    <style>
+        :root {
+            --wiki-dark: #1e293b;
+            --wiki-text: #334155;
+            --wiki-teal: #0f766e;
+            --wiki-teal-light: #f0fdfa;
+            --wiki-border: #cbd5e1;
+            --wiki-bg: #f8fafc;
+        }
+
+        .content {
+            width: 100%;
+            height: 100%;
+            background-color: var(--wiki-bg);
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--wiki-dark);
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 30px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--wiki-border);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.01);
+        }
+
+        .top-bar .logo {
+            font-family: Georgia, serif;
+            font-size: 28px;
+            font-weight: 400;
+            color: var(--wiki-dark);
+            text-decoration: none;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .top-bar .logo span {
+            font-weight: 800;
+            color: var(--wiki-teal);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .layout-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 220px;
+            padding: 30px;
+            border-right: 1px solid var(--wiki-border);
+            background: rgba(255, 255, 255, 0.4);
+            overflow-y: auto;
+        }
+
+        .sidebar h4 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin: 0 0 12px 0;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 24px 0;
+        }
+
+        .sidebar ul li {
+            margin-bottom: 8px;
+        }
+
+        .sidebar ul li div {
+            font-size: 14px;
+            color: var(--wiki-text);
+            text-decoration: none;
+            transition: color 0.1s;
+        }
+
+        .sidebar ul li div:hover {
+            color: var(--wiki-teal);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .article-area {
+            flex: 1;
+            padding: 40px 60px;
+            overflow-y: auto;
+            background: #ffffff;
+        }
+
+        .article-main {
+            max-width: 900px;
+        }
+
+        .article-title {
+            font-family: Georgia, serif;
+            font-size: 38px;
+            font-weight: 400;
+            margin: 0 0 8px 0;
+            color: var(--wiki-dark);
+        }
+
+        .article-meta {
+            font-size: 13px;
+            color: #64748b;
+            border-bottom: 1px solid var(--wiki-border);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .article-main p {
+            font-size: 15px;
+            line-height: 1.75;
+            color: var(--wiki-text);
+            margin: 0 0 20px 0;
+        }
+
+        .article-main h2 {
+            font-family: Georgia, serif;
+            font-size: 22px;
+            font-weight: 400;
+            margin: 35px 0 15px 0;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 6px;
+            color: var(--wiki-dark);
+        }
+
+        @container main-zone (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .article-area {
+                padding: 30px 24px;
+            }
+        }
+    </style>
+
+    <script type="module">
+        const route = browser.getRoute()
+        const params = Object.fromEntries(route.extra.queryString.split("&").map(e => e.split("=")))
+        if (params.article) {
+            browser.updateTitle(params.article + " - WikiX")
+            let obj = browser.DB.find(e => e.title.toLowerCase() === params.article)
+            let html = ""
+
+            html += `<h1 class="article-title">${obj.title}</h1>`
+            html += `<p>${obj.introduction}</p>`
+
+            let sectionsHTML = ""
+            for (let i = 0; i < obj.sections.length; i++) {
+                const section = obj.sections[i]
+                const title = section.title.toLowerCase()
+                html += `<h2 id="${title}" class="section">${title}</h2>`
+                html += section.content
+
+                sectionsHTML += `<li><div data-target-section='${title}'">${i + 1}. ${section.title}</div></li>`
+            }
+            document.querySelector(".article-main").innerHTML = html
+            document.getElementById("sections").innerHTML = sectionsHTML
+
+            if (route.extra.hash) goToId(route.extra.hash)
+
+            function goToId(id) {
+                const obj = route.extra
+                let url = `${obj.domainName}${obj.path}`
+                if (obj.queryString) url += "?" + obj.queryString
+                url += "#" + id
+                browser.updateRoute(url)
+                document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+
+            document.addEventListener("click", ({ target }) => {
+                const el = target.closest("[data-target-section]");
+                if (!el) return;
+                goToId(el.dataset.targetSection)
+            });
+
+        }
+        else {
+            browser.goTo("wikix.org")
+        }
+    </script>
+
+</head>
+
+<body>
+    <div class="main">
+        <div class="content">
+
+            <!-- TOP NAVBAR -->
+            <header class="top-bar">
+                <div class="logo" onClick="browser.goTo('wikix.org')">Wiki<span>X</span></div>
+            </header>
+
+            <div class="layout-body">
+                <!-- SIDEBAR -->
+                <nav class="sidebar">
+                    <h4>Article Contents</h4>
+                    <ul id="sections"></ul>
+                </nav>
+
+                <!-- WORKSPACE -->
+                <div class="article-area">
+
+                    <main class="article-main">
+                    </main>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+
+</html>
